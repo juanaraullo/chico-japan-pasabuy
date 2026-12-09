@@ -300,6 +300,7 @@ form.co{display:grid;gap:14px;padding-top:16px}
 .chip-o{display:inline-flex;align-items:center;gap:8px;min-width:46px;justify-content:center;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.82rem;transition:all .15s}
 .chip-o:hover{border-color:var(--ink)}
 .chip-o.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip-o .cp{font-size:.74rem;opacity:.7;margin-left:2px}
 .odot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);display:inline-block}
 .sh-note{width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:11px 13px;font-size:.92rem;resize:vertical;outline:none}
 .sh-note:focus{border-color:var(--ink)}
@@ -513,6 +514,12 @@ const CATALOG = [
     { name:"GU Exclusive Nigiri Sushi Tee", price:900, desc:"\u201cHere you go!\u201d nigiri sushi graphic T-shirt, white",
       img:"images/gu/print_357164_00.jpg", photos:["images/gu/357164_00.jpg"], options:[ { name:"Size", values:["XS","S","M","L","XL","XXL","3XL"] } ]},
   ]},
+  { cat:"Authentic Matcha", jp:"抹茶", items:[
+    { name:"Marukyu Koyamaen Isuzu (Can)", price:850, desc:"Uji, Kyoto matcha · smooth umami, great for usucha and lattes", img:"images/matcha/isuzu-can.jpg", tag:"Uji",
+      options:[ { name:"Size", values:[ { label:"40g", price:850 }, { label:"100g", price:1600 }, { label:"200g", price:3100 } ] } ]},
+    { name:"Marukyu Koyamaen Isuzu (Bag)", price:1500, desc:"Uji, Kyoto matcha · refill bag, best value for daily lattes", img:"images/matcha/isuzu-bag.jpg", tag:"Uji",
+      options:[ { name:"Size", values:[ { label:"100g", price:1500 }, { label:"500g", price:6900 } ] } ]},
+  ]},
   { cat:"Snacks & Sweets", jp:"お菓子", items:[
     { name:"", price:null, desc:"", img:"", tag:"Hot" },
     { name:"", price:null, desc:"", img:"" },
@@ -569,6 +576,16 @@ const isReady = it => it.name && typeof it.price === "number" && !it.soldOut;
 const needsSheet = it => !!(it.note || (it.options && it.options.length));
 const vals = o => o.values.map(v => typeof v === "string" ? {label:v} : v);
 const colorOpt = it => (it.options||[]).find(o => o.name === "Color");
+// options can carry their own price, e.g. { label:"100g", price:1600 }
+const hasPriceOpts = it => (it.options||[]).some(o => o.values.some(v => typeof v === "object" && typeof v.price === "number"));
+function unitPrice(it, opts={}){
+  for (const o of (it.options||[])){
+    const v = vals(o).find(x => x.label === opts[o.name]);
+    if (v && typeof v.price === "number") return v.price;
+  }
+  return it.price;
+}
+const priceSelected = (it, opts) => !hasPriceOpts(it) || (it.options||[]).every(o => !vals(o).some(v => typeof v.price === "number") || opts[o.name]);
 
 /* ---------- storage (best effort) ---------- */
 const store = {
@@ -638,7 +655,7 @@ function card(it, cat){
     ${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ""}
     ${swatches(it)}
     <div class="row">
-      <span class="price ${hasPrice?"":"blank"}"><small>PHP</small>${hasPrice ? Number(it.price).toLocaleString("en-PH") : "—"}</span>
+      <span class="price ${hasPrice?"":"blank"}"><small>${hasPriceOpts(it) ? "From PHP" : "PHP"}</small>${hasPrice ? Number(it.price).toLocaleString("en-PH") : "—"}</span>
       <span class="ctl">${control(it)}</span>
     </div>
   </article>`;
@@ -700,7 +717,8 @@ function cartLines(){
   return Object.entries(cart).map(([key,l]) => {
     const it = ITEMS[l.id];
     if (it.request) return {name:`Request: ${l.req?.name || "Item"}`, price:0, id:l.id, opts:{}, memo:l.memo||"", qty:l.qty, key, sub:0, img:"", req:{name:l.req?.name||"", link:l.req?.link||""}, cat:it.cat};
-    return {name:it.name, price:it.price, id:l.id, opts:l.opts||{}, memo:l.memo||"", qty:l.qty, key, sub:it.price*l.qty, img:imgFor(it, (l.opts||{}).Color)};
+    const up = unitPrice(it, l.opts||{});
+    return {name:it.name, price:up, id:l.id, opts:l.opts||{}, memo:l.memo||"", qty:l.qty, key, sub:up*l.qty, img:imgFor(it, (l.opts||{}).Color)};
   });
 }
 function totals(){
@@ -807,12 +825,12 @@ function renderSheet(){
   $("#shStrip").innerHTML = photos.length > 1 ? photos.map(p => `<button type="button" class="${p===cur?"on":""}" data-p="${esc(p)}" aria-label="View photo"><img src="${esc(p)}" alt=""></button>`).join("") : "";
   const opts = (it.options||[]).filter(o => o.values.length > 1).map(o => `
     <div class="opt-label">${esc(o.name)}<span>${esc(sh.opts[o.name] || "Select")}</span></div>
-    <div class="chips">${vals(o).map(v => `<button type="button" class="chip-o ${sh.opts[o.name]===v.label?"on":""}" data-o="${esc(o.name)}" data-v="${esc(v.label)}">${v.hex ? `<i class="odot" style="background:${esc(v.hex)}"></i>` : ""}${esc(v.label)}</button>`).join("")}</div>`).join("");
+    <div class="chips">${vals(o).map(v => `<button type="button" class="chip-o ${sh.opts[o.name]===v.label?"on":""}" data-o="${esc(o.name)}" data-v="${esc(v.label)}">${v.hex ? `<i class="odot" style="background:${esc(v.hex)}"></i>` : ""}${esc(v.label)}${typeof v.price === "number" ? `<small class="cp">${peso(v.price).replace(".00","")}</small>` : ""}</button>`).join("")}</div>`).join("");
   const fixed = (it.options||[]).filter(o => o.values.length === 1).map(o => `${esc(o.name)}: ${esc(vals(o)[0].label)}`).join(" · ");
   $("#shBody").innerHTML = `
     <h3 class="sh-name">${esc(it.name)}</h3>
     ${it.desc ? `<p class="sh-desc">${esc(it.desc)}</p>` : ""}
-    <div class="sh-price"><small>PHP</small>${Number(it.price).toLocaleString("en-PH")}</div>
+    <div class="sh-price"><small>${priceSelected(it, sh.opts) ? "PHP" : "From PHP"}</small>${Number(unitPrice(it, sh.opts)).toLocaleString("en-PH")}</div>
     ${fixed ? `<p class="sh-fixed">${fixed}</p>` : ""}
     ${opts}
     ${it.note ? `<div class="opt-label">Special note<span>Optional</span></div>
@@ -820,7 +838,7 @@ function renderSheet(){
     <div class="opt-label">Quantity</div>
     <div class="stepper sh-qty"><button type="button" data-q="-1" aria-label="Less">−</button><span>${sh.qty}</span><button type="button" data-q="1" aria-label="More">+</button></div>
     <p class="sh-err">${esc(sh.err)}</p>
-    <button class="btn primary sh-add" type="button" id="shAdd">Add to cart · ${peso(it.price * sh.qty)}</button>`;
+    <button class="btn primary sh-add" type="button" id="shAdd">Add to cart · ${peso(unitPrice(it, sh.opts) * sh.qty)}</button>`;
 }
 function renderReqSheet(it){
   $("#shCam").innerHTML = CAM;
