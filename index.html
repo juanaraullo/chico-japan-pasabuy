@@ -521,10 +521,12 @@ const CATALOG = [
       options:[ { name:"Size", values:[ { label:"100g", price:1500 }, { label:"500g", price:6900 } ] } ]},
   ]},
   { cat:"Snacks & Sweets", jp:"お菓子", items:[
-    { name:"", price:null, desc:"", img:"", tag:"Hot" },
-    { name:"", price:null, desc:"", img:"" },
-    { name:"", price:null, desc:"", img:"" },
-    { name:"", price:null, desc:"", img:"" },
+    { name:"Alfort Chocolate (1 Bag)", price:200, desc:"Bourbon Alfort · chocolate & rich milk biscuits, 147g family bag", img:"images/snacks/alfort-bag.jpg", tag:"Hot" },
+    { name:"7-Eleven Lengua de Gato", price:190, desc:"7 Premium langue de chat · chocolate sandwiched in crisp cookies, 8 pcs",
+      options:[ { name:"Flavor", values:[
+        { label:"White Chocolate", hex:"#f1ead9", img:"images/snacks/langue-white.jpg" },
+        { label:"Milk Chocolate", hex:"#6b4630", img:"images/snacks/langue-choco.jpg" } ]} ]},
+    { name:"Meiji Galbo Chocolate", price:200, desc:"Galbo choco · crunchy chocolate bites, resealable pouch", img:"images/snacks/galbo-pouch.jpg" },
   ]},
   { cat:"Health & Wellness", jp:"健康", items:[
     { name:"", price:null, desc:"", img:"" },
@@ -575,7 +577,7 @@ const reqCard = c => `<button type="button" class="reqcard" onclick="openSheet('
 const isReady = it => it.name && typeof it.price === "number" && !it.soldOut;
 const needsSheet = it => !!(it.note || (it.options && it.options.length));
 const vals = o => o.values.map(v => typeof v === "string" ? {label:v} : v);
-const colorOpt = it => (it.options||[]).find(o => o.name === "Color");
+const colorOpt = it => (it.options||[]).find(o => o.name === "Color" || o.values.some(v => typeof v === "object" && v.img));
 // options can carry their own price, e.g. { label:"100g", price:1600 }
 const hasPriceOpts = it => (it.options||[]).some(o => o.values.some(v => typeof v === "object" && typeof v.price === "number"));
 function unitPrice(it, opts={}){
@@ -605,7 +607,7 @@ const optText = l => Object.values(l.opts||{}).join(" · ");
 function imgFor(it, colorLabel){
   const co = colorOpt(it);
   const v = co && vals(co).find(x => x.label === colorLabel);
-  return (v && v.img) || it.img;
+  return (v && v.img) || it.img || (co && vals(co)[0].img);
 }
 
 /* ---------- render shop ---------- */
@@ -718,7 +720,7 @@ function cartLines(){
     const it = ITEMS[l.id];
     if (it.request) return {name:`Request: ${l.req?.name || "Item"}`, price:0, id:l.id, opts:{}, memo:l.memo||"", qty:l.qty, key, sub:0, img:"", req:{name:l.req?.name||"", link:l.req?.link||""}, cat:it.cat};
     const up = unitPrice(it, l.opts||{});
-    return {name:it.name, price:up, id:l.id, opts:l.opts||{}, memo:l.memo||"", qty:l.qty, key, sub:up*l.qty, img:imgFor(it, (l.opts||{}).Color)};
+    return {name:it.name, price:up, id:l.id, opts:l.opts||{}, memo:l.memo||"", qty:l.qty, key, sub:up*l.qty, img:imgFor(it, (l.opts||{})[colorOpt(it)?.name])};
   });
 }
 function totals(){
@@ -801,7 +803,7 @@ function openSheet(id){
   (it.options||[]).forEach(o => {
     const v = vals(o);
     if (v.length === 1) sh.opts[o.name] = v[0].label;
-    else if (o.name === "Color") sh.opts.Color = v[cardColor[id] || 0].label;
+    else if (o === colorOpt(it)) sh.opts[o.name] = v[cardColor[id] || 0].label;
   });
   renderSheet();
   open($("#sheet")); $("#sheet").scrollTop = 0; $("#sheet .sh-inner").scrollTop = 0;
@@ -809,7 +811,7 @@ function openSheet(id){
 function sheetPhotos(it){
   const co = colorOpt(it);
   const list = [];
-  const main = imgFor(it, sh.opts.Color); if (main) list.push(main);
+  const main = imgFor(it, sh.opts[colorOpt(it)?.name]); if (main) list.push(main);
   (it.photos||[]).forEach(p => list.push(p));
   if (co) vals(co).forEach(v => v.img && list.push(v.img));
   if (it.img) list.push(it.img);
@@ -861,7 +863,7 @@ function renderReqSheet(it){
 $("#sheet").addEventListener("click", e => {
   if (e.target === $("#sheet")) return closeAll();
   const p = e.target.closest("[data-p]"); if (p){ sh.photo = p.dataset.p; return renderSheet(); }
-  const c = e.target.closest("[data-o]"); if (c){ sh.opts[c.dataset.o] = c.dataset.v; sh.err = ""; if (c.dataset.o === "Color") sh.photo = null; return renderSheet(); }
+  const c = e.target.closest("[data-o]"); if (c){ sh.opts[c.dataset.o] = c.dataset.v; sh.err = ""; if (c.dataset.o === colorOpt(ITEMS[sh.id])?.name) sh.photo = null; return renderSheet(); }
   const q = e.target.closest("[data-q]"); if (q){ sh.qty = Math.max(1, Math.min(99, sh.qty + Number(q.dataset.q))); return renderSheet(); }
   if (e.target.closest("#shAdd")) addFromSheet();
 });
