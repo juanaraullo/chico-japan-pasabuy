@@ -146,6 +146,16 @@ button{cursor:pointer;background:none;border:0}
 .step b{font-family:var(--serif);color:var(--red);font-size:1.8rem;display:block;line-height:1}
 .step h5{font-size:.95rem;margin:10px 0 4px}
 .step p{font-size:.85rem;color:var(--ink-2)}
+.send{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:44px}
+.send-row{background:#fff;padding:18px 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
+.send-row dt{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);min-width:120px}
+.send-row dd{font-family:var(--serif);font-size:1.05rem}
+.send-row dd a{color:var(--red);text-decoration:none;border-bottom:1px solid currentColor}
+.send-row dd small{font-family:var(--sans);font-size:.8rem;color:var(--muted);margin-left:6px}
+@media (min-width:768px){.send{grid-template-columns:1fr 1fr}}
+.pick-note{font-size:.76rem;color:var(--muted);margin-top:8px;line-height:1.45}
+.r-send{border:1px solid var(--ink);padding:12px 14px;margin-top:14px;font-size:.74rem;line-height:1.6}
+.r-send b{display:block;font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
 footer{border-top:1px solid var(--line);padding:32px 0 calc(96px + env(safe-area-inset-bottom));text-align:center;font-size:.78rem;color:var(--muted);letter-spacing:.06em}
 footer .sun{width:14px;height:14px;margin:0 auto 12px}
 
@@ -194,12 +204,12 @@ form.co{display:grid;gap:14px;padding-top:16px}
 .field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;background:#fff;outline:none;font-size:.95rem}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--ink)}
 .field textarea{resize:vertical;min-height:72px}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
 .seg label{margin:0;padding:12px;text-align:center;font-size:.85rem;letter-spacing:0;text-transform:none;font-weight:500;cursor:pointer;color:var(--ink)}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg input:checked + label{background:var(--ink);color:#fff}
 .err{color:var(--red);font-size:.78rem;display:none;margin-top:4px}
-.field.bad input,.field.bad textarea{border-color:var(--red)}
+.field.bad input,.field.bad textarea,.field.bad .seg{border-color:var(--red)}
 .field.bad .err{display:block}
 .back{font-size:.8rem;color:var(--muted);text-decoration:underline;margin-top:12px;display:block;text-align:center;width:100%}
 
@@ -234,6 +244,7 @@ form.co{display:grid;gap:14px;padding-top:16px}
 .r-actions{display:grid;gap:10px;margin-top:30px}
 .r-actions .btn{width:100%;background:#fff}
 .r-actions .btn.primary{background:var(--red)}
+.r-actions .hint.top{font-weight:600;opacity:1;font-size:.86rem}
 .r-actions .hint{color:#fff;font-size:.78rem;text-align:center;opacity:.85;line-height:1.5}
 /* options sheet */
 .sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -298,7 +309,7 @@ body.lock{overflow:hidden}
     <div>
       <span class="kicker">Pasabuy · Direct from Japan</span>
       <h1>Japan's best,<br>brought <span>home.</span></h1>
-      <p class="lede">Hand-picked snacks, beauty and everyday essentials, bought in Japan and delivered to you in the Philippines. Pick your items, check your total, send us your order.</p>
+      <p class="lede">Hand-picked snacks, beauty and everyday essentials, bought in Japan and ready for pick-up in Makati, Laguna or Pampanga. Pick your items, check your total, send us your receipt.</p>
       <p class="jp">日本からお届け</p>
       <div class="hero-cta">
         <a class="btn primary" href="#shop">Shop the list</a>
@@ -340,6 +351,7 @@ body.lock{overflow:hidden}
       <div class="rule"></div>
     </div>
     <div class="steps" id="steps"></div>
+    <div class="send" id="sendTo"></div>
   </div>
 </section>
 
@@ -371,11 +383,12 @@ body.lock{overflow:hidden}
   <div class="modal-inner">
     <div class="receipt" id="receipt"></div>
     <div class="r-actions">
+      <p class="hint top">Your order isn't placed until you send us this receipt.</p>
       <button class="btn primary" type="button" onclick="downloadReceipt()">Download receipt</button>
-      <a class="btn" id="msgBtn" target="_blank" rel="noopener">Send to us on Messenger</a>
+      <a class="btn" id="msgBtn" target="_blank" rel="noopener">Send to us on WhatsApp</a>
       <button class="btn" type="button" onclick="copyOrder()">Copy order as text</button>
       <button class="btn" type="button" onclick="newOrder()">Start a new order</button>
-      <p class="hint">Download your receipt, then send the image to us on Messenger to confirm your order.</p>
+      <p class="hint">Download or screenshot this receipt, then send it to our Facebook page <b>Chicostays</b>, TikTok or Business Suite, or WhatsApp us at <b>0966 277 5947</b>.</p>
     </div>
   </div>
 </div>
@@ -398,17 +411,20 @@ body.lock{overflow:hidden}
    ===================================================================== */
 const SHOP = {
   name: "CHICO Japan Pasabuy",
-  messenger: "",          // your Facebook page/username, e.g. "chicojapanpasabuy" → m.me/chicojapanpasabuy
-  contact: "",            // e.g. "0917 000 0000" — shown on the receipt
+  facebook: "Chicostays",       // Facebook page name (Messenger / Business Suite)
+  tiktok: "Chicostays",         // TikTok account name
+  whatsapp: "0966 277 5947",    // shown on the site and receipt
+  whatsappIntl: "639662775947", // same number in international format, for the WhatsApp button
+  pickup: ["Makati", "Laguna", "Pampanga"],
+  contact: "WhatsApp 0966 277 5947",
   orderPrefix: "CJP",
-  shippingFee: 0,         // flat fee in PHP added at checkout; 0 = "to be confirmed"
   batch: [
     ["Batch", "—"],
     ["Order cut-off", "—"],
     ["Est. arrival", "—"],
     ["Payment", "50% down payment"],
   ],
-  terms: "Orders are confirmed once down payment is received. Prices may change slightly with the yen rate. Balance is due upon arrival.",
+  terms: "Pick-up only in Makati, Laguna or Pampanga. Local shipping fee (e.g. Lalamove / Grab) is shouldered by the buyer. Orders are confirmed once down payment is received. Prices may change slightly with the yen rate. Balance is due upon arrival.",
 };
 
 /* Products — fill in name, price (PHP), optional desc, img (photo URL or file name), tag ("Hot", "New", "Limited") and soldOut:true.
@@ -488,10 +504,10 @@ const CATALOG = [
 ];
 
 const STEPS = [
-  ["Browse", "Pick from our hot sellers and add them to your cart."],
-  ["Check out", "Review your total and fill in your name and delivery details."],
-  ["Send receipt", "Download your receipt and send it to us on Messenger."],
-  ["Pay & receive", "Settle your down payment. We'll update you until it arrives."],
+  ["Add to cart", "Pick from our hot sellers. Choose your color, size or shade, then add to cart."],
+  ["Check out", "Review your total, fill in your name and mobile number, and choose your pick-up location."],
+  ["Save your receipt", "After checkout, your receipt appears. Download it or take a screenshot."],
+  ["Send it to us", "Send the receipt to our Facebook page Chicostays, TikTok or Business Suite, or WhatsApp us at 0966 277 5947."],
 ];
 /* ===================================================================== */
 
@@ -536,6 +552,12 @@ function imgFor(it, colorLabel){
 function renderBatch(){
   $("#batch").innerHTML = SHOP.batch.map(([k,v]) => `<div class="cell"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
   $("#steps").innerHTML = STEPS.map(([h,p],i) => `<div class="step"><b>0${i+1}</b><h5>${esc(h)}</h5><p>${esc(p)}</p></div>`).join("");
+  const wa = `<a href="https://wa.me/${esc(SHOP.whatsappIntl)}" target="_blank" rel="noopener">${esc(SHOP.whatsapp)}</a>`;
+  $("#sendTo").innerHTML = `
+    <dl class="send-row"><dt>Facebook page</dt><dd>${esc(SHOP.facebook)}<small>Messenger / Business Suite</small></dd></dl>
+    <dl class="send-row"><dt>TikTok</dt><dd>${esc(SHOP.tiktok)}</dd></dl>
+    <dl class="send-row"><dt>WhatsApp</dt><dd>${wa}</dd></dl>
+    <dl class="send-row"><dt>Pick-up</dt><dd>${SHOP.pickup.map(esc).join(" / ")}<small>Local shipping fee shouldered by buyer</small></dd></dl>`;
   $("#footText").innerHTML = `© ${new Date().getFullYear()} ${esc(SHOP.name.toUpperCase())}${SHOP.contact ? " · " + esc(SHOP.contact) : ""}`;
 }
 
@@ -639,7 +661,7 @@ function totals(){
   const lines = cartLines();
   const count = lines.reduce((a,l) => a+l.qty, 0);
   const subtotal = lines.reduce((a,l) => a+l.sub, 0);
-  const ship = count ? (SHOP.shippingFee||0) : 0;
+  const ship = 0;
   return {lines, count, subtotal, ship, total: subtotal + ship};
 }
 function updateTotals(){
@@ -669,7 +691,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); 
 function totalsHTML(t){
   return `<div class="totals">
     <div><span>Subtotal (${t.count} item${t.count===1?"":"s"})</span><span>${peso(t.subtotal)}</span></div>
-    <div><span>Shipping / delivery</span><span>${SHOP.shippingFee ? peso(t.ship) : "To be confirmed"}</span></div>
+    <div><span>Local shipping</span><span>Shouldered by buyer</span></div>
     <div class="grand"><span>Total</span><span>${peso(t.total)}</span></div>
   </div>`;
 }
@@ -772,25 +794,21 @@ function addFromSheet(){
 function showCheckout(){
   view = "checkout";
   $("#dTitle").textContent = "Checkout";
-  const c = customer, mode = c.mode || "Delivery";
+  const c = customer, pick = SHOP.pickup.includes(c.pickup) ? c.pickup : "";
   $("#dBody").innerHTML = `
     <form class="co" id="coForm" novalidate>
       <div class="field"><label for="fName">Full name</label><input id="fName" name="name" autocomplete="name" value="${esc(c.name)}" required><div class="err">Please enter your name.</div></div>
       <div class="field"><label for="fPhone">Mobile number</label><input id="fPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="09XX XXX XXXX" value="${esc(c.phone)}" required><div class="err">Please enter your mobile number.</div></div>
-      <div class="field"><label for="fFb">Facebook / Messenger name</label><input id="fFb" name="fb" value="${esc(c.fb)}" placeholder="So we can match your message"></div>
-      <div class="field"><label>Receive via</label>
-        <div class="seg">
-          <input type="radio" name="mode" id="mDel" value="Delivery" ${mode==="Delivery"?"checked":""}><label for="mDel">Delivery</label>
-          <input type="radio" name="mode" id="mPick" value="Pick-up" ${mode==="Pick-up"?"checked":""}><label for="mPick">Pick-up</label>
-        </div>
+      <div class="field"><label for="fFb">Facebook / TikTok name</label><input id="fFb" name="fb" value="${esc(c.fb)}" placeholder="So we can match your message"></div>
+      <div class="field" id="pickField"><label>Pick-up location</label>
+        <div class="seg">${SHOP.pickup.map((p,i) => `<input type="radio" name="pickup" id="pk${i}" value="${esc(p)}" ${pick===p?"checked":""}><label for="pk${i}">${esc(p)}</label>`).join("")}</div>
+        <div class="err">Please choose a pick-up location.</div>
+        <p class="pick-note">Pick-up only. Local shipping fee (e.g. Lalamove / Grab) is shouldered by the buyer.</p>
       </div>
-      <div class="field" id="addrField"><label for="fAddr">Delivery address</label><textarea id="fAddr" name="addr" autocomplete="street-address">${esc(c.addr)}</textarea><div class="err">Please enter your delivery address.</div></div>
       <div class="field"><label for="fNotes">Notes (optional)</label><textarea id="fNotes" name="notes" placeholder="Flavor / shade preferences, substitutes, etc."></textarea></div>
     </form>`;
   const t = totals();
   $("#dFoot").innerHTML = totalsHTML(t) + `<button class="btn primary" type="button" onclick="placeOrder()">Place order &amp; get receipt</button><button class="back" type="button" onclick="renderCart();view='cart'">Back to cart</button>`;
-  const sync = () => { $("#addrField").style.display = document.querySelector('input[name="mode"]:checked').value === "Delivery" ? "" : "none"; };
-  document.querySelectorAll('input[name="mode"]').forEach(r => r.addEventListener("change", sync)); sync();
 }
 
 function placeOrder(){
@@ -798,11 +816,11 @@ function placeOrder(){
   for (const k in d) d[k] = String(d[k]).trim();
   let ok = true;
   const need = [["fName", d.name], ["fPhone", d.phone]];
-  if (d.mode === "Delivery") need.push(["fAddr", d.addr]);
+  need.push(["pickField", d.pickup]);
   f.querySelectorAll(".field").forEach(x => x.classList.remove("bad"));
   need.forEach(([id,v]) => { if (!v){ ok = false; document.getElementById(id).closest(".field").classList.add("bad"); } });
-  if (!ok){ f.querySelector(".bad input, .bad textarea")?.focus(); return; }
-  customer = {name:d.name, phone:d.phone, fb:d.fb, mode:d.mode, addr:d.addr};
+  if (!ok){ const b = f.querySelector(".field.bad"); b.scrollIntoView({block:"center", behavior:"smooth"}); b.querySelector("input:not([type=radio]), textarea")?.focus(); return; }
+  customer = {name:d.name, phone:d.phone, fb:d.fb, pickup:d.pickup};
   store.set("cjp-customer", customer);
   const now = new Date();
   const pad = n => String(n).padStart(2,"0");
@@ -824,34 +842,32 @@ function renderReceipt(o){
       <dt>Date</dt><dd>${esc(when)}</dd>
       <dt>Name</dt><dd>${esc(c.name)}</dd>
       <dt>Mobile</dt><dd>${esc(c.phone)}</dd>
-      ${c.fb ? `<dt>Messenger</dt><dd>${esc(c.fb)}</dd>` : ""}
-      <dt>Receive via</dt><dd>${esc(c.mode)}</dd>
-      ${c.mode === "Delivery" ? `<dt>Address</dt><dd>${esc(c.addr)}</dd>` : ""}
+      ${c.fb ? `<dt>FB / TikTok</dt><dd>${esc(c.fb)}</dd>` : ""}
+      <dt>Pick-up at</dt><dd>${esc(c.pickup)}</dd>
     </dl>
     <div class="r-items">${o.lines.map(l => `
       <div class="r-item"><span class="n">${esc(l.name)}</span>${optText(l) ? `<span class="o">${esc(optText(l))}</span>` : ""}${l.memo ? `<span class="o">Note: ${esc(l.memo)}</span>` : ""}<span class="q">${l.qty} × ${peso(l.price)}</span><span class="s">${peso(l.sub)}</span></div>`).join("")}
     </div>
     <div class="r-tot">
       <div><span>Subtotal · ${o.count} item${o.count===1?"":"s"}</span><span>${peso(o.subtotal)}</span></div>
-      <div><span>Shipping / delivery</span><span>${SHOP.shippingFee ? peso(o.ship) : "TBC"}</span></div>
+      <div><span>Local shipping</span><span>Shouldered by buyer</span></div>
       <div class="g"><span>Total</span><span>${peso(o.total)}</span></div>
     </div>
     ${c.notes ? `<div class="r-notes"><b>Notes</b>${esc(c.notes)}</div>` : ""}
     <div class="r-notes"><b>Terms</b>${esc(SHOP.terms)}</div>
+    <div class="r-send"><b>Send this receipt to</b>Facebook: ${esc(SHOP.facebook)} (Messenger / Business Suite)<br>TikTok: ${esc(SHOP.tiktok)}<br>WhatsApp: ${esc(SHOP.whatsapp)}</div>
     <div class="r-foot"><div class="jp">ありがとうございます</div>Thank you for your order!${SHOP.contact ? "<br>" + esc(SHOP.contact) : ""}</div>`;
-  const m = $("#msgBtn");
-  if (SHOP.messenger){ m.href = "https://m.me/" + encodeURIComponent(SHOP.messenger); m.style.display = ""; }
-  else m.style.display = "none";
+  $("#msgBtn").href = `https://wa.me/${SHOP.whatsappIntl}?text=` + encodeURIComponent(`Hi CHICO Japan Pasabuy! Here is my order receipt (${o.no}).\n\n` + orderText(o));
 }
 
 function orderText(o){
   const c = o.customer;
   return [
     `CHICO JAPAN PASABUY — ORDER ${o.no}`,
-    `Name: ${c.name}`, `Mobile: ${c.phone}`, c.fb ? `Messenger: ${c.fb}` : null,
-    `Receive via: ${c.mode}`, c.mode === "Delivery" ? `Address: ${c.addr}` : null, "",
+    `Name: ${c.name}`, `Mobile: ${c.phone}`, c.fb ? `FB / TikTok: ${c.fb}` : null,
+    `Pick-up at: ${c.pickup}`, "",
     ...o.lines.map(l => `• ${l.name}${optText(l) ? " (" + optText(l) + ")" : ""}${l.memo ? " [Note: " + l.memo + "]" : ""} — ${l.qty} × ${peso(l.price)} = ${peso(l.sub)}`), "",
-    `Subtotal: ${peso(o.subtotal)}`, `Shipping: ${SHOP.shippingFee ? peso(o.ship) : "TBC"}`, `TOTAL: ${peso(o.total)}`,
+    `TOTAL: ${peso(o.total)}`, `Local shipping fee shouldered by buyer`,
     c.notes ? `Notes: ${c.notes}` : null,
   ].filter(x => x !== null).join("\n");
 }
@@ -859,7 +875,7 @@ function orderText(o){
 async function copyOrder(){
   if (!lastOrder) return;
   const txt = orderText(lastOrder);
-  try { await navigator.clipboard.writeText(txt); toast("Order copied — paste it in Messenger"); }
+  try { await navigator.clipboard.writeText(txt); toast("Order copied — paste it in your message"); }
   catch {
     const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
     try { document.execCommand("copy"); toast("Order copied"); } catch { toast("Couldn't copy"); }
