@@ -126,6 +126,7 @@ button{cursor:pointer;background:none;border:0}
 .price{font-family:var(--serif);font-weight:700;font-size:1.05rem}
 .price small{font-family:var(--sans);font-size:.7rem;font-weight:600;margin-right:2px;color:var(--muted)}
 .price.blank{color:#c4c4c4}
+.price.quote{font-family:var(--sans);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red)}
 .add{position:relative;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font-size:1.2rem;line-height:1;flex-shrink:0;transition:all .2s}
 .add:hover{background:var(--red);border-color:var(--red);color:#fff}
 .add[disabled]{opacity:.3;pointer-events:none}
@@ -466,6 +467,11 @@ const SHOP = {
 
 /* Products — fill in name, price (PHP), optional desc, img (photo URL or file name), tag ("Hot", "New", "Limited") and soldOut:true.
    Blank items show as placeholders and can't be added to the cart until they have a name and price. */
+// free-text choices for price-on-request items (shoes)
+const SHOE_FIELDS = [
+  { name:"Color", placeholder:"e.g. Black, Yellow/Black, White" },
+  { name:"Size", placeholder:"e.g. US M9 / W10.5 / 27 cm" },
+];
 const CATALOG = [
   { cat:"Skincare & Beauty", jp:"美容", note:"Shade / color, e.g. 001 Pink or 999", items:[
     { name:"Dior Highlighter Palette", price:3200, desc:"Backstage Glow Face Palette", img:"images/dior-backstage-glow-palette.jpg" },
@@ -519,6 +525,11 @@ const CATALOG = [
       options:[ { name:"Size", values:[ { label:"40g", price:850 }, { label:"100g", price:1600 }, { label:"200g", price:3100 } ] } ]},
     { name:"Marukyu Koyamaen Isuzu (Bag)", price:1500, desc:"Uji, Kyoto matcha · refill bag, best value for daily lattes", img:"images/matcha/isuzu-bag.jpg", tag:"Uji",
       options:[ { name:"Size", values:[ { label:"100g", price:1500 }, { label:"500g", price:6900 } ] } ]},
+  ]},
+  { cat:"Sneakers & Shoes", jp:"靴", items:[
+    { name:"Salomon XT-6", quote:true, desc:"Trail-running icon · tell us your color and size", img:"images/shoes/salomon-xt6.jpg", tag:"Hot", fields:SHOE_FIELDS },
+    { name:"Onitsuka Tiger Mexico 66", quote:true, desc:"Classic Japanese sneaker · tell us your color and size", img:"images/shoes/onitsuka-mexico66.jpg", fields:SHOE_FIELDS },
+    { name:"Puma Speedcat", quote:true, desc:"Low-profile motorsport sneaker · tell us your color and size", img:"images/shoes/puma-speedcat.jpg", fields:SHOE_FIELDS },
   ]},
   { cat:"Snacks & Sweets", jp:"お菓子", items:[
     { name:"Alfort Chocolate (1 Bag)", price:200, desc:"Bourbon Alfort · chocolate & rich milk biscuits, 147g family bag", img:"images/snacks/alfort-bag.jpg", tag:"Hot" },
@@ -577,8 +588,8 @@ CATALOG.forEach(c => { ITEMS[reqId(c.cat)] = {id:reqId(c.cat), name:"Special req
 const CAM = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.6"/></svg>`;
 const reqCard = c => `<button type="button" class="reqcard" onclick="openSheet('${reqId(c.cat)}')" aria-label="Request a specific item from ${esc(c.cat)}">
   <span class="rq-box"><i>${CAM}</i><b>Request a specific item</b><small>Not on the list? Tell us what you want and send us a photo.</small><em>Price to be quoted</em></span></button>`;
-const isReady = it => it.name && typeof it.price === "number" && !it.soldOut;
-const needsSheet = it => !!(it.note || (it.options && it.options.length));
+const isReady = it => it.name && (it.quote || typeof it.price === "number") && !it.soldOut;
+const needsSheet = it => !!(it.note || it.fields || (it.options && it.options.length));
 const vals = o => o.values.map(v => typeof v === "string" ? {label:v} : v);
 const colorOpt = it => (it.options||[]).find(o => o.name === "Color" || o.values.some(v => typeof v === "object" && v.img));
 // options can carry their own price, e.g. { label:"100g", price:1600 }
@@ -660,7 +671,7 @@ function card(it, cat){
     ${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ""}
     ${swatches(it)}
     <div class="row">
-      <span class="price ${hasPrice?"":"blank"}"><small>${hasPriceOpts(it) ? "From PHP" : "PHP"}</small>${hasPrice ? Number(it.price).toLocaleString("en-PH") : "—"}</span>
+      ${it.quote ? `<span class="price quote">Price on request</span>` : `<span class="price ${hasPrice?"":"blank"}"><small>${hasPriceOpts(it) ? "From PHP" : "PHP"}</small>${hasPrice ? Number(it.price).toLocaleString("en-PH") : "—"}</span>`}
       <span class="ctl">${control(it)}</span>
     </div>
   </article>`;
@@ -722,6 +733,7 @@ function cartLines(){
   return Object.entries(cart).map(([key,l]) => {
     const it = ITEMS[l.id];
     if (it.request) return {name:`Request: ${l.req?.name || "Item"}`, price:0, id:l.id, opts:{}, memo:l.memo||"", qty:l.qty, key, sub:0, img:"", req:{name:l.req?.name||"", link:l.req?.link||""}, cat:it.cat};
+    if (it.quote) return {name:it.name, price:0, id:l.id, opts:l.opts||{}, memo:l.memo||"", qty:l.qty, key, sub:0, img:imgFor(it), quote:true};
     const up = unitPrice(it, l.opts||{});
     return {name:it.name, price:up, id:l.id, opts:l.opts||{}, memo:l.memo||"", qty:l.qty, key, sub:up*l.qty, img:imgFor(it, (l.opts||{})[colorOpt(it)?.name])};
   });
@@ -732,7 +744,8 @@ function totals(){
   const subtotal = lines.reduce((a,l) => a+l.sub, 0);
   const ship = 0;
   const reqCount = lines.reduce((a,l) => a + (l.req ? l.qty : 0), 0);
-  return {lines, count, subtotal, ship, total: subtotal + ship, reqCount};
+  const quoteCount = lines.reduce((a,l) => a + (l.quote ? l.qty : 0), 0);
+  return {lines, count, subtotal, ship, total: subtotal + ship, reqCount, quoteCount, tbq: reqCount + quoteCount};
 }
 function updateTotals(){
   const t = totals();
@@ -761,9 +774,9 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); 
 function totalsHTML(t){
   return `<div class="totals">
     <div><span>Subtotal (${t.count} item${t.count===1?"":"s"})</span><span>${peso(t.subtotal)}</span></div>
-    ${t.reqCount ? `<div><span>Special requests (${t.reqCount})</span><span>To be quoted</span></div>` : ""}
+    ${t.tbq ? `<div><span>To be quoted (${t.tbq})</span><span>Message us</span></div>` : ""}
     <div><span>Local shipping</span><span>Shouldered by buyer</span></div>
-    <div class="grand"><span>Total${t.reqCount ? " (excl. requests)" : ""}</span><span>${peso(t.total)}</span></div>
+    <div class="grand"><span>Total${t.tbq ? " (excl. items to be quoted)" : ""}</span><span>${peso(t.total)}</span></div>
   </div>`;
 }
 
@@ -783,10 +796,10 @@ function renderCart(){
         ${l.req ? `<div class="opts">${esc(l.cat)}${l.req.link ? " · " + esc(l.req.link) : ""}</div>` : ""}
         ${optText(l) ? `<div class="opts">${esc(optText(l))}</div>` : ""}
         ${l.memo ? `<div class="memo">${l.req ? "Details" : "Note"}: ${esc(l.memo)}</div>` : ""}
-        <div class="unit">${l.req ? "Price to be quoted · send us a photo" : peso(l.price) + " each"}</div>
+        <div class="unit">${l.req ? "Price to be quoted · send us a photo" : l.quote ? "Price on request · message us" : peso(l.price) + " each"}</div>
       </div>
       <div class="right">
-        <span class="sub">${l.req ? "TBQ" : peso(l.sub)}</span>
+        <span class="sub">${l.req || l.quote ? "TBQ" : peso(l.sub)}</span>
         <div class="stepper"><button type="button" aria-label="Remove one" data-d="-1">−</button><span>${l.qty}</span><button type="button" aria-label="Add one" data-d="1">+</button></div>
       </div>
     </div>`).join("");
@@ -802,7 +815,7 @@ $("#dBody").addEventListener("click", e => {
 let sh = null;
 function openSheet(id){
   const it = ITEMS[id]; if (!isReady(it)) return;
-  sh = {id, opts:{}, memo:"", qty:1, photo:null, err:"", reqName:"", reqLink:""};
+  sh = {id, opts:{}, memo:"", qty:1, photo:null, err:"", reqName:"", reqLink:"", f:{}};
   (it.options||[]).forEach(o => {
     const v = vals(o);
     if (v.length === 1) sh.opts[o.name] = v[0].label;
@@ -835,15 +848,18 @@ function renderSheet(){
   $("#shBody").innerHTML = `
     <h3 class="sh-name">${esc(it.name)}</h3>
     ${it.desc ? `<p class="sh-desc">${esc(it.desc)}</p>` : ""}
-    <div class="sh-price"><small>${priceSelected(it, sh.opts) ? "PHP" : "From PHP"}</small>${Number(unitPrice(it, sh.opts)).toLocaleString("en-PH")}</div>
+    ${it.quote ? `<div class="sh-price price quote">Price on request</div>` : `<div class="sh-price"><small>${priceSelected(it, sh.opts) ? "PHP" : "From PHP"}</small>${Number(unitPrice(it, sh.opts)).toLocaleString("en-PH")}</div>`}
     ${fixed ? `<p class="sh-fixed">${fixed}</p>` : ""}
     ${opts}
+    ${(it.fields||[]).map(f => `<div class="opt-label">${esc(f.name)}<span>Required</span></div>
+      <input class="sh-input" data-f="${esc(f.name)}" maxlength="60" placeholder="${esc(f.placeholder||"")}" value="${esc(sh.f[f.name]||"")}">`).join("")}
     ${it.note ? `<div class="opt-label">Special note<span>Optional</span></div>
       <textarea class="sh-note" id="shNote" rows="2" maxlength="160" placeholder="${esc(it.note)}">${esc(sh.memo)}</textarea>` : ""}
     <div class="opt-label">Quantity</div>
     <div class="stepper sh-qty"><button type="button" data-q="-1" aria-label="Less">−</button><span>${sh.qty}</span><button type="button" data-q="1" aria-label="More">+</button></div>
+    ${it.quote ? `<div class="sh-info"><b>Price depends on color and size.</b> After checkout, send us a message on ${A(SHOP.messengerUrl,"Facebook")}, ${A(SHOP.tiktokUrl,"TikTok")} or WhatsApp ${A("https://wa.me/"+SHOP.whatsappIntl, SHOP.whatsapp)} for the final price.</div>` : ""}
     <p class="sh-err">${esc(sh.err)}</p>
-    <button class="btn primary sh-add" type="button" id="shAdd">Add to cart · ${peso(unitPrice(it, sh.opts) * sh.qty)}</button>`;
+    <button class="btn primary sh-add" type="button" id="shAdd">${it.quote ? "Add to cart · price on request" : "Add to cart · " + peso(unitPrice(it, sh.opts) * sh.qty)}</button>`;
 }
 function renderReqSheet(it){
   $("#shCam").innerHTML = CAM;
@@ -874,6 +890,7 @@ $("#sheet").addEventListener("input", e => {
   if (e.target.id === "shNote") sh.memo = e.target.value;
   if (e.target.id === "shReqName") sh.reqName = e.target.value;
   if (e.target.id === "shReqLink") sh.reqLink = e.target.value;
+  if (e.target.dataset.f) sh.f[e.target.dataset.f] = e.target.value;
 });
 function addFromSheet(){
   const it = ITEMS[sh.id];
@@ -887,12 +904,15 @@ function addFromSheet(){
   }
   const missing = (it.options||[]).find(o => !sh.opts[o.name]);
   if (missing){ sh.err = `Please choose a ${missing.name.toLowerCase()}.`; return renderSheet(); }
+  const missF = (it.fields||[]).find(f => !(sh.f[f.name]||"").trim());
+  if (missF){ sh.err = `Please enter your ${missF.name.toLowerCase()}.`; renderSheet(); document.querySelector(`[data-f="${missF.name}"]`)?.focus(); return; }
   const opts = {}; (it.options||[]).forEach(o => opts[o.name] = sh.opts[o.name]);
+  (it.fields||[]).forEach(f => opts[f.name] = sh.f[f.name].trim());
   const memo = sh.memo.trim();
   const k = lineKey(it.id, opts, memo);
   setKey(k, (cart[k]?.qty || 0) + sh.qty, {id:it.id, opts, memo});
   closeAll();
-  toast(`Added to cart${optText({opts}) ? " · " + optText({opts}) : ""}`);
+  toast(it.quote ? "Added · message us for the final price" : `Added to cart${optText({opts}) ? " · " + optText({opts}) : ""}`);
 }
 
 function showCheckout(){
@@ -950,14 +970,15 @@ function renderReceipt(o){
       <dt>Pick-up at</dt><dd>${esc(c.pickup)}</dd>
     </dl>
     <div class="r-items">${o.lines.map(l => `
-      <div class="r-item"><span class="n">${esc(l.name)}</span>${l.req ? `<span class="o">${esc(l.cat)}${l.req.link ? " · " + esc(l.req.link) : ""}</span>` : ""}${optText(l) ? `<span class="o">${esc(optText(l))}</span>` : ""}${l.memo ? `<span class="o">${l.req ? "Details" : "Note"}: ${esc(l.memo)}</span>` : ""}<span class="q">${l.req ? `${l.qty} × price to be quoted` : `${l.qty} × ${peso(l.price)}`}</span><span class="s">${l.req ? "TBQ" : peso(l.sub)}</span></div>`).join("")}
+      <div class="r-item"><span class="n">${esc(l.name)}</span>${l.req ? `<span class="o">${esc(l.cat)}${l.req.link ? " · " + esc(l.req.link) : ""}</span>` : ""}${optText(l) ? `<span class="o">${esc(optText(l))}</span>` : ""}${l.memo ? `<span class="o">${l.req ? "Details" : "Note"}: ${esc(l.memo)}</span>` : ""}<span class="q">${l.req || l.quote ? `${l.qty} × price to be quoted` : `${l.qty} × ${peso(l.price)}`}</span><span class="s">${l.req || l.quote ? "TBQ" : peso(l.sub)}</span></div>`).join("")}
     </div>
     <div class="r-tot">
       <div><span>Subtotal · ${o.count} item${o.count===1?"":"s"}</span><span>${peso(o.subtotal)}</span></div>
-      ${o.reqCount ? `<div><span>Special requests (${o.reqCount})</span><span>To be quoted</span></div>` : ""}
+      ${o.tbq ? `<div><span>To be quoted (${o.tbq})</span><span>Message us</span></div>` : ""}
       <div><span>Local shipping</span><span>Shouldered by buyer</span></div>
-      <div class="g"><span>Total${o.reqCount ? " (excl. requests)" : ""}</span><span>${peso(o.total)}</span></div>
+      <div class="g"><span>Total${o.tbq ? " (excl. items to be quoted)" : ""}</span><span>${peso(o.total)}</span></div>
     </div>
+    ${o.quoteCount ? `<div class="r-photo"><b>Price on request</b>Shoe prices depend on color and size. Please send us a message with this receipt for the final price.</div>` : ""}
     ${o.reqCount ? `<div class="r-photo"><b>Special requests</b>Please send us a photo of each requested item together with this receipt. We'll confirm the price before you pay.</div>` : ""}
     ${c.notes ? `<div class="r-notes"><b>Notes</b>${esc(c.notes)}</div>` : ""}
     <div class="r-notes"><b>Terms</b>${esc(SHOP.terms)}</div>
@@ -976,8 +997,9 @@ function orderText(o){
     `Pick-up at: ${c.pickup}`, "",
     ...o.lines.map(l => l.req
       ? `• REQUEST (${l.cat}): ${l.req.name}${l.req.link ? " — " + l.req.link : ""}${l.memo ? " [Details: " + l.memo + "]" : ""} — qty ${l.qty} — price to be quoted (photo to follow)`
+      : l.quote ? `• ${l.name} (${optText(l)})${l.memo ? " [Note: " + l.memo + "]" : ""} — qty ${l.qty} — price on request`
       : `• ${l.name}${optText(l) ? " (" + optText(l) + ")" : ""}${l.memo ? " [Note: " + l.memo + "]" : ""} — ${l.qty} × ${peso(l.price)} = ${peso(l.sub)}`), "",
-    `TOTAL: ${peso(o.total)}${o.reqCount ? " (excl. special requests, to be quoted)" : ""}`, `Local shipping fee shouldered by buyer`,
+    `TOTAL: ${peso(o.total)}${o.tbq ? " (excl. items to be quoted)" : ""}`, `Local shipping fee shouldered by buyer`,
     c.notes ? `Notes: ${c.notes}` : null,
   ].filter(x => x !== null).join("\n");
 }
