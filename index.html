@@ -111,9 +111,10 @@ button{cursor:pointer;background:none;border:0}
 @media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:28px 20px}}
 @media (min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
 .card{display:flex;flex-direction:column;min-width:0}
-.thumb{position:relative;aspect-ratio:1;background:var(--off);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center}
+.thumb{position:relative;aspect-ratio:4/5;cursor:default;background:var(--off);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center}
 .thumb img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
 .card:hover .thumb img{transform:scale(1.04)}
+.thumb[role=button]{cursor:pointer}
 .thumb .ph{display:grid;place-items:center;gap:8px;color:#c8c8c8;font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;text-align:center}
 .thumb .ph i{width:34px;height:34px;border-radius:50%;border:1.5px solid #dcdcdc;display:block;margin:0 auto}
 .ribbon{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:.6rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;padding:4px 8px}
@@ -125,9 +126,13 @@ button{cursor:pointer;background:none;border:0}
 .price{font-family:var(--serif);font-weight:700;font-size:1.05rem}
 .price small{font-family:var(--sans);font-size:.7rem;font-weight:600;margin-right:2px;color:var(--muted)}
 .price.blank{color:#c4c4c4}
-.add{width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font-size:1.2rem;line-height:1;flex-shrink:0;transition:all .2s}
+.add{position:relative;width:36px;height:36px;border-radius:50%;border:1px solid var(--ink);display:grid;place-items:center;font-size:1.2rem;line-height:1;flex-shrink:0;transition:all .2s}
 .add:hover{background:var(--red);border-color:var(--red);color:#fff}
 .add[disabled]{opacity:.3;pointer-events:none}
+.add em{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--red);color:#fff;font-style:normal;font-size:.62rem;font-weight:700;display:grid;place-items:center}
+.sw{display:flex;gap:7px;margin-top:9px}
+.sw button{width:15px;height:15px;border-radius:50%;border:1px solid rgba(0,0,0,.18);outline:1px solid transparent;outline-offset:2px}
+.sw button.on{outline-color:var(--ink)}
 .stepper{display:inline-flex;align-items:center;border:1px solid var(--ink);border-radius:999px;height:36px}
 .stepper button{width:32px;height:34px;font-size:1rem}
 .stepper span{min-width:20px;text-align:center;font-size:.85rem;font-weight:600}
@@ -167,6 +172,8 @@ footer .sun{width:14px;height:14px;margin:0 auto 12px}
 .line .mini img{width:100%;height:100%;object-fit:cover}
 .line .mini i{width:16px;height:16px;border-radius:50%;background:var(--red);display:block}
 .line h6{font-size:.88rem;font-weight:600;line-height:1.3}
+.line .opts{font-size:.76rem;color:var(--ink-2);margin-top:2px}
+.line .memo{font-size:.74rem;color:var(--red);margin-top:2px;word-break:break-word}
 .line .unit{font-size:.75rem;color:var(--muted);margin-top:2px}
 .line .right{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .line .sub{font-weight:600;font-size:.88rem}
@@ -214,7 +221,8 @@ form.co{display:grid;gap:14px;padding-top:16px}
 .r-item{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:7px 0;font-size:.84rem}
 .r-item .n{font-weight:600}
 .r-item .q{grid-column:1;font-size:.74rem;color:var(--muted)}
-.r-item .s{grid-row:1/3;grid-column:2;align-self:center;font-weight:600}
+.r-item .o{grid-column:1;font-size:.72rem;color:var(--ink-2);word-break:break-word}
+.r-item .s{grid-row:1/-1;grid-column:2;align-self:center;font-weight:600}
 .r-tot{padding:14px 0 4px;font-size:.84rem;display:grid;gap:6px}
 .r-tot div{display:flex;justify-content:space-between}
 .r-tot .g{font-size:1.05rem;font-weight:700;padding-top:10px;margin-top:4px;border-top:1px solid var(--ink)}
@@ -227,6 +235,44 @@ form.co{display:grid;gap:14px;padding-top:16px}
 .r-actions .btn{width:100%;background:#fff}
 .r-actions .btn.primary{background:var(--red)}
 .r-actions .hint{color:#fff;font-size:.78rem;text-align:center;opacity:.85;line-height:1.5}
+/* options sheet */
+.sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sh-inner{position:relative;background:#fff;width:100%;max-width:820px;max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0;transform:translateY(40px);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.sheet.on .sh-inner{transform:none}
+.sh-x{position:absolute;top:12px;right:12px;z-index:2;background:#fff}
+.sh-media{background:var(--off)}
+.sh-media>img{width:100%;height:min(46vh,420px);object-fit:contain;background:var(--off)}
+.sh-strip{display:flex;gap:6px;padding:0 12px 12px;overflow-x:auto;scrollbar-width:none}
+.sh-strip:empty{display:none}
+.sh-strip button{width:46px;height:58px;flex-shrink:0;border:1px solid var(--line);overflow:hidden;background:#fff}
+.sh-strip button.on{border-color:var(--ink)}
+.sh-strip img{width:100%;height:100%;object-fit:cover}
+.sh-body{padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+.sh-name{font-family:var(--serif);font-size:1.35rem;line-height:1.25;padding-right:36px}
+.sh-desc{font-size:.84rem;color:var(--muted);margin-top:4px}
+.sh-price{font-family:var(--serif);font-weight:700;font-size:1.3rem;margin-top:10px}
+.sh-price small{font-family:var(--sans);font-size:.72rem;color:var(--muted);margin-right:3px}
+.sh-fixed{font-size:.8rem;color:var(--ink-2);margin-top:6px}
+.opt-label{display:flex;justify-content:space-between;align-items:baseline;font-size:.68rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;margin:20px 0 9px}
+.opt-label span{font-size:.78rem;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip-o{display:inline-flex;align-items:center;gap:8px;min-width:46px;justify-content:center;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:.82rem;transition:all .15s}
+.chip-o:hover{border-color:var(--ink)}
+.chip-o.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.odot{width:14px;height:14px;border-radius:50%;border:1px solid rgba(0,0,0,.18);display:inline-block}
+.sh-note{width:100%;border:1px solid var(--line);border-radius:var(--radius);padding:11px 13px;font-size:.92rem;resize:vertical;outline:none}
+.sh-note:focus{border-color:var(--ink)}
+.sh-err{color:var(--red);font-size:.8rem;min-height:1.2em;margin-top:14px}
+.sh-add{width:100%;margin-top:6px}
+@media (min-width:760px){
+  .sheet{align-items:center;padding:24px}
+  .sh-inner{display:grid;grid-template-columns:1fr 1fr;border-radius:6px}
+  .sh-media{display:flex;flex-direction:column}
+  .sh-media>img{height:auto;aspect-ratio:4/5;flex:1}
+  .sh-strip{padding:12px}
+  .sh-body{padding:32px 28px}
+}
 .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:999px;font-size:.82rem;z-index:100;opacity:0;pointer-events:none;transition:all .3s;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 body.lock{overflow:hidden}
@@ -334,6 +380,15 @@ body.lock{overflow:hidden}
   </div>
 </div>
 
+<!-- options sheet -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Choose options" aria-hidden="true">
+  <div class="sh-inner">
+    <button class="x sh-x" type="button" onclick="closeAll()" aria-label="Close">×</button>
+    <div class="sh-media"><img id="shImg" alt=""><div class="sh-strip" id="shStrip"></div></div>
+    <div class="sh-body" id="shBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
@@ -359,13 +414,7 @@ const SHOP = {
 /* Products — fill in name, price (PHP), optional desc, img (photo URL or file name), tag ("Hot", "New", "Limited") and soldOut:true.
    Blank items show as placeholders and can't be added to the cart until they have a name and price. */
 const CATALOG = [
-  { cat:"Snacks & Sweets", jp:"お菓子", items:[
-    { name:"", price:null, desc:"", img:"", tag:"Hot" },
-    { name:"", price:null, desc:"", img:"" },
-    { name:"", price:null, desc:"", img:"" },
-    { name:"", price:null, desc:"", img:"" },
-  ]},
-  { cat:"Skincare & Beauty", jp:"美容", items:[
+  { cat:"Skincare & Beauty", jp:"美容", note:"Shade / color, e.g. 001 Pink or 999", items:[
     { name:"Dior Highlighter Palette", price:3200, desc:"Backstage Glow Face Palette", img:"images/dior-backstage-glow-palette.jpg" },
     { name:"Dior Foundation Stick", price:3350, desc:"Forever Skin Perfect multi-use stick", img:"images/dior-forever-skin-perfect-stick.jpg" },
     { name:"Dior Foundation", price:3400, desc:"Dior Forever liquid foundation", img:"images/dior-forever-foundation.jpg" },
@@ -376,6 +425,47 @@ const CATALOG = [
     { name:"Dior Addict Lip Glow", price:2250, desc:"Color-reviving lip balm", img:"images/dior-addict-lip-glow.jpg" },
     { name:"Dior Addict Glass", price:2800, desc:"Ultra-shine gloss lipstick", img:"images/dior-addict-glass.jpg" },
     { name:"Dior Addict Lip Tint", price:2200, desc:"Long-wear natural lip tint", img:"images/dior-addict-lip-tint.jpg" },
+  ]},
+  { cat:"GU Japan", jp:"ジーユー", items:[
+    { name:"GU Gathered Ballet Sneaker", price:1650, desc:"Soft gathered ballet-style sneaker", tag:"Hot",
+      options:[
+        { name:"Color", values:[
+          { label:"Olive", hex:"#77744a", img:"images/gu/359377_56.jpg" },
+          { label:"Black", hex:"#1c1c1c", img:"images/gu/359377_09.jpg" },
+          { label:"Light Gray", hex:"#cfcdc8", img:"images/gu/359377_02.jpg" },
+          { label:"Dark Brown", hex:"#4a3428", img:"images/gu/359377_38.jpg" } ]},
+        { name:"Size", values:["XS","S","M","L","XL","XXL"] } ]},
+    { name:"GU Dumpling Bag", price:900, desc:"Slouchy gathered shoulder bag",
+      options:[
+        { name:"Color", values:[
+          { label:"Yellow", hex:"#d4a93a", img:"images/gu/357610_46.jpg" },
+          { label:"Black", hex:"#1c1c1c", img:"images/gu/357610_09.jpg" },
+          { label:"Natural", hex:"#e6dcc8", img:"images/gu/357610_30.jpg" },
+          { label:"Brown", hex:"#80583d", img:"images/gu/357610_37.jpg" } ]} ]},
+    { name:"GU Tote Bag", price:250, desc:"Reusable cotton tote, off-white", img:"images/gu/361720_01.jpg",
+      options:[ { name:"Size", values:["Medium","Large"] } ]},
+    { name:"GU Japan Exclusive Godzilla Tee · Black", price:900, desc:"Graphic T-shirt, black", tag:"Japan only",
+      img:"images/gu/print_360144_09.jpg", photos:["images/gu/360144_09.jpg"], options:[ { name:"Size", values:["XS","S","M","L","XL","XXL","3XL"] } ]},
+    { name:"GU Japan Exclusive Godzilla Tee · White", price:900, desc:"Graphic T-shirt, white", tag:"Japan only",
+      img:"images/gu/print_360144_00.jpg", photos:["images/gu/360144_00.jpg"], options:[ { name:"Size", values:["XS","S","M","L","XL","XXL","3XL"] } ]},
+    { name:"GU Exclusive Animal Zodiac Tee", price:700, desc:"Animals of the Zodiac graphic T-shirt, white",
+      img:"images/gu/print_359491_00.jpg", photos:["images/gu/359491_00.jpg"], options:[ { name:"Size", values:["XS","S","M","L","XL","XXL","3XL"] } ]},
+    { name:"GU Exclusive TOKYO Tee", price:900, desc:"TOKYO graphic T-shirt, black",
+      img:"images/gu/print_361241_09.jpg", photos:["images/gu/361241_09.jpg"], options:[ { name:"Size", values:["XS","S","M","L","XL","XXL","3XL"] } ]},
+    { name:"GU Exclusive Tokyo Street Tee", price:900, desc:"Tokyo Street People graphic T-shirt, white",
+      img:"images/gu/print_361241_00.jpg", photos:["images/gu/361241_00.jpg"], options:[ { name:"Size", values:["XS","S","M","L","XL","XXL","3XL"] } ]},
+    { name:"GU Exclusive Sushi Tee", price:900, desc:"\u201cWhat is this sushi?\u201d graphic T-shirt, dark gray",
+      img:"images/gu/print_360143_08.jpg", photos:["images/gu/360143_08.jpg"], options:[ { name:"Size", values:["XS","S","M","L","XL","XXL","3XL"] } ]},
+    { name:"GU Exclusive Japan Pixel Tee", price:900, desc:"Japan Pixel graphic T-shirt, white",
+      img:"images/gu/print_360143_00.jpg", photos:["images/gu/360143_00.jpg"], options:[ { name:"Size", values:["XS","S","M","L","XL","XXL","3XL"] } ]},
+    { name:"GU Exclusive Nigiri Sushi Tee", price:900, desc:"\u201cHere you go!\u201d nigiri sushi graphic T-shirt, white",
+      img:"images/gu/print_357164_00.jpg", photos:["images/gu/357164_00.jpg"], options:[ { name:"Size", values:["XS","S","M","L","XL","XXL","3XL"] } ]},
+  ]},
+  { cat:"Snacks & Sweets", jp:"お菓子", items:[
+    { name:"", price:null, desc:"", img:"", tag:"Hot" },
+    { name:"", price:null, desc:"", img:"" },
+    { name:"", price:null, desc:"", img:"" },
+    { name:"", price:null, desc:"", img:"" },
   ]},
   { cat:"Health & Wellness", jp:"健康", items:[
     { name:"", price:null, desc:"", img:"" },
@@ -410,20 +500,37 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const peso = n => "₱" + Number(n||0).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
 
-// give every item a stable id
-CATALOG.forEach(c => c.items.forEach((it,i) => it.id = slug(c.cat) + "-" + i + (it.name ? "-" + slug(it.name) : "")));
+// give every item a stable id; items inherit their category's note prompt
+CATALOG.forEach(c => c.items.forEach((it,i) => {
+  it.id = slug(c.cat) + "-" + i + (it.name ? "-" + slug(it.name) : "");
+  if (c.note && it.note === undefined) it.note = c.note;
+}));
 const ITEMS = Object.fromEntries(CATALOG.flatMap(c => c.items.map(it => [it.id, {...it, cat:c.cat}])));
 const isReady = it => it.name && typeof it.price === "number" && !it.soldOut;
+const needsSheet = it => !!(it.note || (it.options && it.options.length));
+const vals = o => o.values.map(v => typeof v === "string" ? {label:v} : v);
+const colorOpt = it => (it.options||[]).find(o => o.name === "Color");
 
 /* ---------- storage (best effort) ---------- */
 const store = {
   get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
 };
-let cart = store.get("cjp-cart", {});
-for (const id of Object.keys(cart)) if (!ITEMS[id] || !isReady(ITEMS[id])) delete cart[id];
+// cart = { lineKey: {id, opts:{Color,Size}, memo, qty} }
+let cart = store.get("cjp-cart2", {});
+for (const [k,l] of Object.entries(cart)) if (!l || !ITEMS[l.id] || !isReady(ITEMS[l.id])) delete cart[k];
 let customer = store.get("cjp-customer", {});
 let lastOrder = null;
+const cardColor = {};   // item id -> chosen swatch index on the card
+
+const lineKey = (id, opts={}, memo="") => id + "|" + Object.entries(opts).map(([k,v]) => k+"="+v).join(",") + "|" + memo.trim().toLowerCase();
+const qtyOf = id => Object.values(cart).reduce((a,l) => a + (l.id === id ? l.qty : 0), 0);
+const optText = l => Object.values(l.opts||{}).join(" · ");
+function imgFor(it, colorLabel){
+  const co = colorOpt(it);
+  const v = co && vals(co).find(x => x.label === colorLabel);
+  return (v && v.img) || it.img;
+}
 
 /* ---------- render shop ---------- */
 function renderBatch(){
@@ -434,14 +541,27 @@ function renderBatch(){
 
 function thumb(it){
   const rib = it.soldOut ? `<span class="ribbon out">Sold out</span>` : it.tag ? `<span class="ribbon">${esc(it.tag)}</span>` : "";
-  const media = it.img ? `<img src="${esc(it.img)}" alt="${esc(it.name)}" loading="lazy">` : `<div class="ph"><i></i>Photo</div>`;
-  return `<div class="thumb">${media}${rib}</div>`;
+  const co = colorOpt(it), ci = cardColor[it.id] || 0;
+  const src = co ? imgFor(it, vals(co)[ci].label) : it.img;
+  const media = src ? `<img src="${esc(src)}" alt="${esc(it.name)}" loading="lazy">` : `<div class="ph"><i></i>Photo</div>`;
+  const click = isReady(it) && needsSheet(it) ? ` role="button" tabindex="0" aria-label="Choose options for ${esc(it.name)}" onclick="openSheet('${it.id}')"` : "";
+  return `<div class="thumb"${click}>${media}${rib}</div>`;
+}
+
+function swatches(it){
+  const co = colorOpt(it); if (!co || co.values.length < 2) return "";
+  const ci = cardColor[it.id] || 0;
+  return `<div class="sw">${vals(co).map((v,i) => `<button type="button" class="${i===ci?"on":""}" style="background:${esc(v.hex||"#ddd")}" title="${esc(v.label)}" aria-label="${esc(v.label)}" onclick="setCardColor('${it.id}',${i})"></button>`).join("")}</div>`;
 }
 
 function control(it){
-  const q = cart[it.id] || 0;
-  if (q > 0) return `<div class="stepper"><button type="button" aria-label="Remove one" onclick="setQty('${it.id}',${q-1})">−</button><span>${q}</span><button type="button" aria-label="Add one" onclick="setQty('${it.id}',${q+1})">+</button></div>`;
-  return `<button class="add" type="button" aria-label="Add ${esc(it.name || "item")} to cart" ${isReady(it)?"":"disabled"} onclick="setQty('${it.id}',1)">+</button>`;
+  if (needsSheet(it)){
+    const q = qtyOf(it.id);
+    return `<button class="add" type="button" aria-label="Add ${esc(it.name || "item")} to cart" ${isReady(it)?"":"disabled"} onclick="openSheet('${it.id}')">+${q ? `<em>${q}</em>` : ""}</button>`;
+  }
+  const q = cart[lineKey(it.id)]?.qty || 0;
+  if (q > 0) return `<div class="stepper"><button type="button" aria-label="Remove one" onclick="addSimple('${it.id}',-1)">−</button><span>${q}</span><button type="button" aria-label="Add one" onclick="addSimple('${it.id}',1)">+</button></div>`;
+  return `<button class="add" type="button" aria-label="Add ${esc(it.name || "item")} to cart" ${isReady(it)?"":"disabled"} onclick="addSimple('${it.id}',1)">+</button>`;
 }
 
 function card(it, cat){
@@ -450,6 +570,7 @@ function card(it, cat){
     ${thumb(it)}
     <h4 class="${it.name?"":"blank"}">${it.name ? esc(it.name) : "Item name"}</h4>
     ${it.desc ? `<p class="desc">${esc(it.desc)}</p>` : ""}
+    ${swatches(it)}
     <div class="row">
       <span class="price ${hasPrice?"":"blank"}"><small>PHP</small>${hasPrice ? Number(it.price).toLocaleString("en-PH") : "—"}</span>
       <span class="ctl">${control(it)}</span>
@@ -469,6 +590,12 @@ function renderShop(){
 
 function refreshControls(){
   document.querySelectorAll(".card").forEach(el => { el.querySelector(".ctl").innerHTML = control(ITEMS[el.dataset.id]); });
+}
+function setCardColor(id, i){
+  cardColor[id] = i;
+  const el = document.querySelector(`.card[data-id="${id}"]`); const it = ITEMS[id];
+  el.querySelector(".thumb").outerHTML = thumb(it);
+  el.querySelectorAll(".sw button").forEach((b,j) => b.classList.toggle("on", j === i));
 }
 
 /* ---------- pills + search ---------- */
@@ -490,14 +617,24 @@ $("#q").addEventListener("input", e => {
 });
 
 /* ---------- cart ---------- */
-function setQty(id, q){
+function setKey(key, q, base){
   q = Math.max(0, Math.min(99, q|0));
-  if (q === 0) delete cart[id]; else cart[id] = q;
-  store.set("cjp-cart", cart);
+  if (q === 0) delete cart[key];
+  else cart[key] = {...(cart[key] || base), qty:q};
+  store.set("cjp-cart2", cart);
   refreshControls(); updateTotals();
   if ($("#drawer").classList.contains("on") && view === "cart") renderCart();
 }
-function cartLines(){ return Object.entries(cart).map(([id,q]) => ({...ITEMS[id], qty:q, sub:ITEMS[id].price*q})); }
+function addSimple(id, d){
+  const k = lineKey(id);
+  setKey(k, (cart[k]?.qty || 0) + d, {id, opts:{}, memo:""});
+}
+function cartLines(){
+  return Object.entries(cart).map(([key,l]) => {
+    const it = ITEMS[l.id];
+    return {name:it.name, price:it.price, id:l.id, opts:l.opts||{}, memo:l.memo||"", qty:l.qty, key, sub:it.price*l.qty, img:imgFor(it, (l.opts||{}).Color)};
+  });
+}
 function totals(){
   const lines = cartLines();
   const count = lines.reduce((a,l) => a+l.qty, 0);
@@ -524,6 +661,7 @@ function closeAll(keepLock){
   $("#scrim").classList.remove("on");
   $("#drawer").classList.remove("on"); $("#drawer").setAttribute("aria-hidden","true");
   $("#modal").classList.remove("on");
+  $("#sheet").classList.remove("on"); $("#sheet").setAttribute("aria-hidden","true");
   if (!keepLock){ document.body.classList.remove("lock"); updateTotals(); }
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
@@ -545,15 +683,90 @@ function renderCart(){
     return;
   }
   $("#dBody").innerHTML = t.lines.map(l => `
-    <div class="line">
+    <div class="line" data-k="${esc(l.key)}">
       <div class="mini">${l.img ? `<img src="${esc(l.img)}" alt="">` : "<i></i>"}</div>
-      <div><h6>${esc(l.name)}</h6><div class="unit">${peso(l.price)} each</div></div>
+      <div>
+        <h6>${esc(l.name)}</h6>
+        ${optText(l) ? `<div class="opts">${esc(optText(l))}</div>` : ""}
+        ${l.memo ? `<div class="memo">Note: ${esc(l.memo)}</div>` : ""}
+        <div class="unit">${peso(l.price)} each</div>
+      </div>
       <div class="right">
         <span class="sub">${peso(l.sub)}</span>
-        <div class="stepper"><button type="button" aria-label="Remove one" onclick="setQty('${l.id}',${l.qty-1})">−</button><span>${l.qty}</span><button type="button" aria-label="Add one" onclick="setQty('${l.id}',${l.qty+1})">+</button></div>
+        <div class="stepper"><button type="button" aria-label="Remove one" data-d="-1">−</button><span>${l.qty}</span><button type="button" aria-label="Add one" data-d="1">+</button></div>
       </div>
     </div>`).join("");
   $("#dFoot").innerHTML = totalsHTML(t) + `<button class="btn primary" type="button" onclick="showCheckout()">Checkout</button>`;
+}
+$("#dBody").addEventListener("click", e => {
+  const b = e.target.closest("button[data-d]"); if (!b) return;
+  const k = b.closest(".line").dataset.k;
+  if (cart[k]) setKey(k, cart[k].qty + Number(b.dataset.d));
+});
+
+/* ---------- options sheet (color / size / note) ---------- */
+let sh = null;
+function openSheet(id){
+  const it = ITEMS[id]; if (!isReady(it)) return;
+  sh = {id, opts:{}, memo:"", qty:1, photo:null, err:""};
+  (it.options||[]).forEach(o => {
+    const v = vals(o);
+    if (v.length === 1) sh.opts[o.name] = v[0].label;
+    else if (o.name === "Color") sh.opts.Color = v[cardColor[id] || 0].label;
+  });
+  renderSheet();
+  open($("#sheet")); $("#sheet").scrollTop = 0; $("#sheet .sh-inner").scrollTop = 0;
+}
+function sheetPhotos(it){
+  const co = colorOpt(it);
+  const list = [];
+  const main = imgFor(it, sh.opts.Color); if (main) list.push(main);
+  (it.photos||[]).forEach(p => list.push(p));
+  if (co) vals(co).forEach(v => v.img && list.push(v.img));
+  if (it.img) list.push(it.img);
+  return [...new Set(list)];
+}
+function renderSheet(){
+  const it = ITEMS[sh.id];
+  const photos = sheetPhotos(it);
+  const cur = sh.photo && photos.includes(sh.photo) ? sh.photo : photos[0];
+  $("#shImg").src = cur || ""; $("#shImg").alt = it.name; $("#shImg").style.display = cur ? "" : "none";
+  $("#shStrip").innerHTML = photos.length > 1 ? photos.map(p => `<button type="button" class="${p===cur?"on":""}" data-p="${esc(p)}" aria-label="View photo"><img src="${esc(p)}" alt=""></button>`).join("") : "";
+  const opts = (it.options||[]).filter(o => o.values.length > 1).map(o => `
+    <div class="opt-label">${esc(o.name)}<span>${esc(sh.opts[o.name] || "Select")}</span></div>
+    <div class="chips">${vals(o).map(v => `<button type="button" class="chip-o ${sh.opts[o.name]===v.label?"on":""}" data-o="${esc(o.name)}" data-v="${esc(v.label)}">${v.hex ? `<i class="odot" style="background:${esc(v.hex)}"></i>` : ""}${esc(v.label)}</button>`).join("")}</div>`).join("");
+  const fixed = (it.options||[]).filter(o => o.values.length === 1).map(o => `${esc(o.name)}: ${esc(vals(o)[0].label)}`).join(" · ");
+  $("#shBody").innerHTML = `
+    <h3 class="sh-name">${esc(it.name)}</h3>
+    ${it.desc ? `<p class="sh-desc">${esc(it.desc)}</p>` : ""}
+    <div class="sh-price"><small>PHP</small>${Number(it.price).toLocaleString("en-PH")}</div>
+    ${fixed ? `<p class="sh-fixed">${fixed}</p>` : ""}
+    ${opts}
+    ${it.note ? `<div class="opt-label">Special note<span>Optional</span></div>
+      <textarea class="sh-note" id="shNote" rows="2" maxlength="160" placeholder="${esc(it.note)}">${esc(sh.memo)}</textarea>` : ""}
+    <div class="opt-label">Quantity</div>
+    <div class="stepper sh-qty"><button type="button" data-q="-1" aria-label="Less">−</button><span>${sh.qty}</span><button type="button" data-q="1" aria-label="More">+</button></div>
+    <p class="sh-err">${esc(sh.err)}</p>
+    <button class="btn primary sh-add" type="button" id="shAdd">Add to cart · ${peso(it.price * sh.qty)}</button>`;
+}
+$("#sheet").addEventListener("click", e => {
+  if (e.target === $("#sheet")) return closeAll();
+  const p = e.target.closest("[data-p]"); if (p){ sh.photo = p.dataset.p; return renderSheet(); }
+  const c = e.target.closest("[data-o]"); if (c){ sh.opts[c.dataset.o] = c.dataset.v; sh.err = ""; if (c.dataset.o === "Color") sh.photo = null; return renderSheet(); }
+  const q = e.target.closest("[data-q]"); if (q){ sh.qty = Math.max(1, Math.min(99, sh.qty + Number(q.dataset.q))); return renderSheet(); }
+  if (e.target.closest("#shAdd")) addFromSheet();
+});
+$("#sheet").addEventListener("input", e => { if (e.target.id === "shNote") sh.memo = e.target.value; });
+function addFromSheet(){
+  const it = ITEMS[sh.id];
+  const missing = (it.options||[]).find(o => !sh.opts[o.name]);
+  if (missing){ sh.err = `Please choose a ${missing.name.toLowerCase()}.`; return renderSheet(); }
+  const opts = {}; (it.options||[]).forEach(o => opts[o.name] = sh.opts[o.name]);
+  const memo = sh.memo.trim();
+  const k = lineKey(it.id, opts, memo);
+  setKey(k, (cart[k]?.qty || 0) + sh.qty, {id:it.id, opts, memo});
+  closeAll();
+  toast(`Added to cart${optText({opts}) ? " · " + optText({opts}) : ""}`);
 }
 
 function showCheckout(){
@@ -616,7 +829,7 @@ function renderReceipt(o){
       ${c.mode === "Delivery" ? `<dt>Address</dt><dd>${esc(c.addr)}</dd>` : ""}
     </dl>
     <div class="r-items">${o.lines.map(l => `
-      <div class="r-item"><span class="n">${esc(l.name)}</span><span class="q">${l.qty} × ${peso(l.price)}</span><span class="s">${peso(l.sub)}</span></div>`).join("")}
+      <div class="r-item"><span class="n">${esc(l.name)}</span>${optText(l) ? `<span class="o">${esc(optText(l))}</span>` : ""}${l.memo ? `<span class="o">Note: ${esc(l.memo)}</span>` : ""}<span class="q">${l.qty} × ${peso(l.price)}</span><span class="s">${peso(l.sub)}</span></div>`).join("")}
     </div>
     <div class="r-tot">
       <div><span>Subtotal · ${o.count} item${o.count===1?"":"s"}</span><span>${peso(o.subtotal)}</span></div>
@@ -637,7 +850,7 @@ function orderText(o){
     `CHICO JAPAN PASABUY — ORDER ${o.no}`,
     `Name: ${c.name}`, `Mobile: ${c.phone}`, c.fb ? `Messenger: ${c.fb}` : null,
     `Receive via: ${c.mode}`, c.mode === "Delivery" ? `Address: ${c.addr}` : null, "",
-    ...o.lines.map(l => `• ${l.name} — ${l.qty} × ${peso(l.price)} = ${peso(l.sub)}`), "",
+    ...o.lines.map(l => `• ${l.name}${optText(l) ? " (" + optText(l) + ")" : ""}${l.memo ? " [Note: " + l.memo + "]" : ""} — ${l.qty} × ${peso(l.price)} = ${peso(l.sub)}`), "",
     `Subtotal: ${peso(o.subtotal)}`, `Shipping: ${SHOP.shippingFee ? peso(o.ship) : "TBC"}`, `TOTAL: ${peso(o.total)}`,
     c.notes ? `Notes: ${c.notes}` : null,
   ].filter(x => x !== null).join("\n");
@@ -679,7 +892,7 @@ function saveBlob(blob, name){
 }
 
 function newOrder(){
-  cart = {}; store.set("cjp-cart", cart); lastOrder = null;
+  cart = {}; store.set("cjp-cart2", cart); lastOrder = null;
   refreshControls(); closeAll(); updateTotals();
   $("#shop").scrollIntoView({behavior:"smooth"});
 }
