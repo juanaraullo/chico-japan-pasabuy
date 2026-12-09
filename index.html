@@ -146,17 +146,23 @@ button{cursor:pointer;background:none;border:0}
 .step b{font-family:var(--serif);color:var(--red);font-size:1.8rem;display:block;line-height:1}
 .step h5{font-size:.95rem;margin:10px 0 4px}
 .step p{font-size:.85rem;color:var(--ink-2)}
+.step p a{color:var(--red);font-weight:600;text-decoration:none;border-bottom:1px solid currentColor}
 .send{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:44px}
 .send-row{background:#fff;padding:18px 20px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}
 .send-row dt{font-size:.66rem;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);min-width:120px}
 .send-row dd{font-family:var(--serif);font-size:1.05rem}
 .send-row dd a{color:var(--red);text-decoration:none;border-bottom:1px solid currentColor}
+.send-row dd small a{font-family:var(--sans);font-weight:600}
 .send-row dd small{font-family:var(--sans);font-size:.8rem;color:var(--muted);margin-left:6px}
 @media (min-width:768px){.send{grid-template-columns:1fr 1fr}}
 .pick-note{font-size:.76rem;color:var(--muted);margin-top:8px;line-height:1.45}
 .r-send{border:1px solid var(--ink);padding:12px 14px;margin-top:14px;font-size:.74rem;line-height:1.6}
+.r-send a{color:var(--ink);text-decoration:none;font-weight:600}
 .r-send b{display:block;font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--red);margin-bottom:4px}
 footer{border-top:1px solid var(--line);padding:32px 0 calc(96px + env(safe-area-inset-bottom));text-align:center;font-size:.78rem;color:var(--muted);letter-spacing:.06em}
+footer .social{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin-bottom:12px}
+footer .social a{color:var(--ink);text-decoration:none;font-weight:600;letter-spacing:.12em;font-size:.72rem;text-transform:uppercase}
+footer .social a:hover{color:var(--red)}
 footer .sun{width:14px;height:14px;margin:0 auto 12px}
 
 /* ---------- FLOATING CHECKOUT BAR ---------- */
@@ -245,6 +251,7 @@ form.co{display:grid;gap:14px;padding-top:16px}
 .r-actions .btn{width:100%;background:#fff}
 .r-actions .btn.primary{background:var(--red)}
 .r-actions .hint.top{font-weight:600;opacity:1;font-size:.86rem}
+.r-actions .hint a{color:#fff;font-weight:700}
 .r-actions .hint{color:#fff;font-size:.78rem;text-align:center;opacity:.85;line-height:1.5}
 /* options sheet */
 .sheet{position:fixed;inset:0;z-index:80;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -357,6 +364,7 @@ body.lock{overflow:hidden}
 
 <footer>
   <div class="sun" aria-hidden="true"></div>
+  <div class="social" id="social"></div>
   <div id="footText"></div>
 </footer>
 
@@ -386,9 +394,11 @@ body.lock{overflow:hidden}
       <p class="hint top">Your order isn't placed until you send us this receipt.</p>
       <button class="btn primary" type="button" onclick="downloadReceipt()">Download receipt</button>
       <a class="btn" id="msgBtn" target="_blank" rel="noopener">Send to us on WhatsApp</a>
+      <a class="btn" id="fbBtn" target="_blank" rel="noopener">Send to us on Facebook Messenger</a>
+      <a class="btn" id="ttBtn" target="_blank" rel="noopener">Message us on TikTok</a>
       <button class="btn" type="button" onclick="copyOrder()">Copy order as text</button>
       <button class="btn" type="button" onclick="newOrder()">Start a new order</button>
-      <p class="hint">Download or screenshot this receipt, then send it to our Facebook page <b>Chicostays</b>, TikTok or Business Suite, or WhatsApp us at <b>0966 277 5947</b>.</p>
+      <p class="hint" id="sendHint"></p>
     </div>
   </div>
 </div>
@@ -412,7 +422,10 @@ body.lock{overflow:hidden}
 const SHOP = {
   name: "CHICO Japan Pasabuy",
   facebook: "Chicostays",       // Facebook page name (Messenger / Business Suite)
-  tiktok: "Chicostays",         // TikTok account name
+  tiktok: "@chicostays",        // TikTok account name
+  facebookUrl: "https://www.facebook.com/chicostays",
+  messengerUrl: "https://m.me/chicostays",   // Messenger / Business Suite inbox
+  tiktokUrl: "https://www.tiktok.com/@chicostays",
   whatsapp: "0966 277 5947",    // shown on the site and receipt
   whatsappIntl: "639662775947", // same number in international format, for the WhatsApp button
   pickup: ["Makati", "Laguna", "Pampanga"],
@@ -503,11 +516,12 @@ const CATALOG = [
   ]},
 ];
 
+const A = (href, text) => `<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 const STEPS = [
   ["Add to cart", "Pick from our hot sellers. Choose your color, size or shade, then add to cart."],
   ["Check out", "Review your total, fill in your name and mobile number, and choose your pick-up location."],
   ["Save your receipt", "After checkout, your receipt appears. Download it or take a screenshot."],
-  ["Send it to us", "Send the receipt to our Facebook page Chicostays, TikTok or Business Suite, or WhatsApp us at 0966 277 5947."],
+  ["Send it to us", `Send the receipt to our Facebook page ${A(SHOP.messengerUrl,"Chicostays")}, ${A(SHOP.tiktokUrl,"TikTok")} or Business Suite, or WhatsApp us at ${A("https://wa.me/"+SHOP.whatsappIntl, SHOP.whatsapp)}.`],
 ];
 /* ===================================================================== */
 
@@ -551,13 +565,14 @@ function imgFor(it, colorLabel){
 /* ---------- render shop ---------- */
 function renderBatch(){
   $("#batch").innerHTML = SHOP.batch.map(([k,v]) => `<div class="cell"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
-  $("#steps").innerHTML = STEPS.map(([h,p],i) => `<div class="step"><b>0${i+1}</b><h5>${esc(h)}</h5><p>${esc(p)}</p></div>`).join("");
+  $("#steps").innerHTML = STEPS.map(([h,p],i) => `<div class="step"><b>0${i+1}</b><h5>${esc(h)}</h5><p>${p}</p></div>`).join("");
   const wa = `<a href="https://wa.me/${esc(SHOP.whatsappIntl)}" target="_blank" rel="noopener">${esc(SHOP.whatsapp)}</a>`;
   $("#sendTo").innerHTML = `
-    <dl class="send-row"><dt>Facebook page</dt><dd>${esc(SHOP.facebook)}<small>Messenger / Business Suite</small></dd></dl>
-    <dl class="send-row"><dt>TikTok</dt><dd>${esc(SHOP.tiktok)}</dd></dl>
+    <dl class="send-row"><dt>Facebook page</dt><dd>${A(SHOP.facebookUrl, esc(SHOP.facebook))}<small>${A(SHOP.messengerUrl, "Message us")} · Messenger / Business Suite</small></dd></dl>
+    <dl class="send-row"><dt>TikTok</dt><dd>${A(SHOP.tiktokUrl, esc(SHOP.tiktok))}</dd></dl>
     <dl class="send-row"><dt>WhatsApp</dt><dd>${wa}</dd></dl>
     <dl class="send-row"><dt>Pick-up</dt><dd>${SHOP.pickup.map(esc).join(" / ")}<small>Local shipping fee shouldered by buyer</small></dd></dl>`;
+  $("#social").innerHTML = [A(SHOP.facebookUrl,"Facebook"), A(SHOP.messengerUrl,"Messenger"), A(SHOP.tiktokUrl,"TikTok"), A("https://wa.me/"+SHOP.whatsappIntl,"WhatsApp")].join("");
   $("#footText").innerHTML = `© ${new Date().getFullYear()} ${esc(SHOP.name.toUpperCase())}${SHOP.contact ? " · " + esc(SHOP.contact) : ""}`;
 }
 
@@ -855,8 +870,10 @@ function renderReceipt(o){
     </div>
     ${c.notes ? `<div class="r-notes"><b>Notes</b>${esc(c.notes)}</div>` : ""}
     <div class="r-notes"><b>Terms</b>${esc(SHOP.terms)}</div>
-    <div class="r-send"><b>Send this receipt to</b>Facebook: ${esc(SHOP.facebook)} (Messenger / Business Suite)<br>TikTok: ${esc(SHOP.tiktok)}<br>WhatsApp: ${esc(SHOP.whatsapp)}</div>
+    <div class="r-send"><b>Send this receipt to</b>Facebook: ${A(SHOP.messengerUrl, "facebook.com/chicostays")} (Messenger / Business Suite)<br>TikTok: ${A(SHOP.tiktokUrl, esc(SHOP.tiktok))}<br>WhatsApp: ${A("https://wa.me/"+SHOP.whatsappIntl, esc(SHOP.whatsapp))}</div>
     <div class="r-foot"><div class="jp">ありがとうございます</div>Thank you for your order!${SHOP.contact ? "<br>" + esc(SHOP.contact) : ""}</div>`;
+  $("#fbBtn").href = SHOP.messengerUrl; $("#ttBtn").href = SHOP.tiktokUrl;
+  $("#sendHint").innerHTML = `Download or screenshot this receipt, then send it to our Facebook page ${A(SHOP.messengerUrl,"Chicostays")}, ${A(SHOP.tiktokUrl,"TikTok")} or Business Suite, or WhatsApp us at ${A("https://wa.me/"+SHOP.whatsappIntl, SHOP.whatsapp)}.`;
   $("#msgBtn").href = `https://wa.me/${SHOP.whatsappIntl}?text=` + encodeURIComponent(`Hi CHICO Japan Pasabuy! Here is my order receipt (${o.no}).\n\n` + orderText(o));
 }
 
