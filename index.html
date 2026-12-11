@@ -611,8 +611,10 @@ const CATALOG = [
   ]},
   { cat:"Cameras & Electronics", jp:"カメラ", items:[
     { name:"Kodak FunSaver Single-Use Camera (27 exp)", price:1220, desc:"Point-and-shoot film camera, flash built in", img:"images/inv/L1.jpg" },
-    { name:"Sony α7 IV Body (Japan Model)", price:158160, desc:"33MP full-frame mirrorless · body only", img:"images/inv/L2.jpg" },
-    { name:"Sony α7 IV Lens Kit ILCE-7M4K", price:175840, desc:"With FE 28–70mm lens · multilingual model", img:"images/inv/L3.jpg" },
+    { name:"Sony α7 IV", price:158160, desc:"33MP full-frame mirrorless · body only or with FE 28–70mm lens",
+      options:[ { name:"Version", values:[
+        { label:"Body Only (Japan model)", price:158160, img:"images/inv/L2.jpg" },
+        { label:"Lens Kit 28–70mm (multilingual)", price:175840, img:"images/inv/L3.jpg" } ]} ]},
     { name:"Fujifilm instax Pal 2 (White)", price:11690, desc:"Palm-size digital camera, prints via instax", img:"images/inv/L4.jpg", tag:"Hot" },
   ]},
   { cat:"Bags & Accessories", jp:"小物", items:[
