@@ -456,6 +456,7 @@ const SHOP = {
   pickup: ["Makati", "Laguna", "Pampanga"],
   contact: "WhatsApp 0966 277 5947",
   orderPrefix: "CJP",
+  goatcounter: "",          // GoatCounter code, e.g. "chicopasabuy" → chicopasabuy.goatcounter.com
   batch: [
     ["Batch", "2"],
     ["Order cut-off", "Dec 15"],
@@ -945,6 +946,7 @@ function placeOrder(){
   need.forEach(([id,v]) => { if (!v){ ok = false; document.getElementById(id).closest(".field").classList.add("bad"); } });
   if (!ok){ const b = f.querySelector(".field.bad"); b.scrollIntoView({block:"center", behavior:"smooth"}); b.querySelector("input:not([type=radio]), textarea")?.focus(); return; }
   customer = {name:d.name, phone:d.phone, fb:d.fb, pickup:d.pickup};
+  track("order-placed", "Order placed");
   store.set("cjp-customer", customer);
   const now = new Date();
   const pad = n => String(n).padStart(2,"0");
@@ -1006,6 +1008,7 @@ function orderText(o){
 
 async function copyOrder(){
   if (!lastOrder) return;
+  track("copy-order", "Copy order as text");
   const txt = orderText(lastOrder);
   try { await navigator.clipboard.writeText(txt); toast("Order copied — paste it in your message"); }
   catch {
@@ -1017,6 +1020,7 @@ async function copyOrder(){
 
 async function downloadReceipt(){
   if (!lastOrder) return;
+  track("download-receipt", "Download receipt");
   if (typeof html2canvas !== "function"){ toast("Download unavailable — use Copy instead"); return; }
   toast("Preparing receipt…");
   try {
@@ -1049,6 +1053,19 @@ let toastT;
 function toast(msg){ const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2200); }
 
 renderBatch(); renderShop(); updateTotals();
+
+/* ---------- visitor stats (GoatCounter, no cookies) ---------- */
+if (SHOP.goatcounter){
+  const gc = document.createElement("script");
+  gc.async = true; gc.src = "https://gc.zgo.at/count.js";
+  gc.dataset.goatcounter = `https://${SHOP.goatcounter}.goatcounter.com/count`;
+  document.head.appendChild(gc);
+}
+function track(name, title){ try { window.goatcounter?.count?.({path: name, title: title || name, event: true}); } catch {} }
+document.addEventListener("click", e => {
+  const a = e.target.closest("#msgBtn, #fbBtn, #ttBtn"); if (!a) return;
+  track({msgBtn:"send-whatsapp", fbBtn:"send-messenger", ttBtn:"send-tiktok"}[a.id]);
+});
 </script>
 </body>
 </html>
