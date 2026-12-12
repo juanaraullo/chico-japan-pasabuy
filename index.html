@@ -650,11 +650,37 @@ const CATALOG = [
     { name:"", price:null, desc:"", img:"" },
     { name:"", price:null, desc:"", img:"" },
   ]},
-  { cat:"Character & Collectibles", jp:"グッズ", items:[
-    { name:"", price:null, desc:"", img:"" },
-    { name:"", price:null, desc:"", img:"" },
-    { name:"", price:null, desc:"", img:"" },
-    { name:"", price:null, desc:"", img:"" },
+  { cat:"Pokémon Cards & Merch", jp:"ポケモン", items:[
+    { name:"Pokémon TCG Booster Pack – Ninja Spinner", price:90, desc:"Japanese booster pack · max 20 packs per person", img:"images/inv/P1.jpg", tag:"Hot" },
+    { name:"Pokémon TCG Booster Pack – Hadou Seeker", price:100, desc:"Japanese booster pack · max 20 packs per person", img:"images/inv/P2.jpg", tag:"Hot" },
+    { name:"Pokémon TCG MEGA Starter Deck", price:2550, desc:"Mega Feraligatr / Mega Dragonite / Mega Gengar · limit 1", img:"images/inv/P3.jpg", soldOut:true },
+    { name:"Pokémon TCG Starter Set ex – Eevee ex", price:840, desc:"Ready-to-play deck · limit 1", img:"images/inv/P4.jpg" },
+    { name:"Pokémon TCG Starter Set ex (Red)", price:840, desc:"Ready-to-play deck · limit 1", img:"images/inv/P5.jpg" },
+    { name:"Pokémon TCG Starter Set ex (Green)", price:840, desc:"Ready-to-play deck · limit 1", img:"images/inv/P6.jpg" },
+    { name:"B-Side Label Pokémon Sticker", price:180, desc:"Water & UV resistant · tell us which Pokémon", img:"images/inv/P7.jpg", note:"Which Pokémon? e.g. Pikachu" },
+    { name:"B-Side Label Pokémon Trainer Sticker", price:180, desc:"Water & UV resistant · tell us which trainer", img:"images/inv/P8.jpg", note:"Which trainer?" },
+    { name:"B-Side Label \"Pokémon: Since 1996\" 30th Sticker", price:180, desc:"30th anniversary design", img:"images/inv/P9.jpg" },
+    { name:"B-Side Label Pokémon Acrylic Charm", price:310, desc:"Eevee, Gengar, Snorlax, Pikachu & more", img:"images/inv/P10.jpg", note:"Which Pokémon? e.g. Eevee" },
+    { name:"Pokémon Nocturne Metal Keychain (Blind Box)", price:390, desc:"Random 1 of 6 designs", img:"images/inv/P11.jpg" },
+    { name:"Pokémon Nocturne Pierced Earrings – Frosmoth", price:920, desc:"Gold-tone · limit 1", img:"images/inv/P12.jpg" },
+    { name:"Pokémon Nocturne Clip-On Earrings – Frosmoth", price:920, desc:"Gold-tone clip-ons · limit 1", img:"images/inv/P13.jpg" },
+    { name:"Pokémon Nocturne Necklace – Mismagius", price:870, desc:"Gold-tone · limit 1", img:"images/inv/P14.jpg" },
+    { name:"Pokémon Timeless Adventure Acrylic Keychain – Paldea", price:440, desc:"30th anniversary", img:"images/inv/P15.jpg" },
+    { name:"Pokémon Timeless Adventure Acrylic Keychain – Galar", price:440, desc:"30th anniversary", img:"images/inv/P16.jpg" },
+    { name:"Pokémon Timeless Adventure Sticker Set", price:360, desc:"30th anniversary · Paldea or Galar", img:"images/inv/P17.jpg", options:[{ name:"Region", values:["Paldea", "Galar"] }] },
+    { name:"Pokémon Timeless Adventure Pin Badge + Acrylic Card Set", quote:true, desc:"30th anniversary", img:"images/inv/P25.jpg" },
+    { name:"Pokémon Timeless Adventure Binder", quote:true, desc:"30th anniversary", img:"images/inv/P26.jpg" },
+    { name:"Pokémon Timeless Adventure Acrylic Block", quote:true, desc:"30th anniversary", img:"images/inv/P27.jpg" },
+    { name:"Pokémon Timeless Adventure Pouch", quote:true, desc:"30th anniversary", img:"images/inv/P28.jpg" },
+  ]},
+  { cat:"Video Games", jp:"ゲーム", items:[
+    { name:"Pokopia (Switch 2) + Expansion Pass Bundle", price:6190, desc:"Japanese release · physical game + expansion pass", img:"images/inv/P18.jpg", tag:"Hot" },
+    { name:"Pokopia (Switch 2) – Physical", price:4150, desc:"Japanese release · game card", img:"images/inv/P19.jpg" },
+    { name:"Pokopia (Switch 2) – Download Card", price:4150, desc:"Download code card", img:"images/inv/P20.jpg" },
+    { name:"Pokémon Legends Z-A Switch 2 Edition + Mega Dimension", price:5150, desc:"Game + Mega Dimension DLC", img:"images/inv/P21.jpg" },
+    { name:"Pokémon Legends Z-A Switch 2 Edition – Download Card", price:3750, desc:"Download code card", img:"images/inv/P22.jpg" },
+    { name:"Pokémon Legends Z-A Mega Dimension DLC Card", price:1390, desc:"Add-on content code", img:"images/inv/P23.jpg" },
+    { name:"Pokopia Expansion Pass (DLC Card)", quote:true, desc:"Add-on content code", img:"images/inv/P24.jpg" },
   ]},
 ];
 
@@ -953,7 +979,7 @@ function renderSheet(){
       <textarea class="sh-note" id="shNote" rows="2" maxlength="160" placeholder="${esc(it.note)}">${esc(sh.memo)}</textarea>` : ""}
     <div class="opt-label">Quantity</div>
     <div class="stepper sh-qty"><button type="button" data-q="-1" aria-label="Less">−</button><span>${sh.qty}</span><button type="button" data-q="1" aria-label="More">+</button></div>
-    ${it.quote ? `<div class="sh-info"><b>Price depends on color and size.</b> After checkout, send us a message on ${A(SHOP.messengerUrl,"Facebook")}, ${A(SHOP.tiktokUrl,"TikTok")} or WhatsApp ${A("https://wa.me/"+SHOP.whatsappIntl, SHOP.whatsapp)} for the final price.</div>` : ""}
+    ${it.quote ? `<div class="sh-info"><b>${it.fields ? "Price depends on color and size." : "Price on request."}</b> After checkout, send us a message on ${A(SHOP.messengerUrl,"Facebook")}, ${A(SHOP.tiktokUrl,"TikTok")} or WhatsApp ${A("https://wa.me/"+SHOP.whatsappIntl, SHOP.whatsapp)} for the final price.</div>` : ""}
     <p class="sh-err">${esc(sh.err)}</p>
     <button class="btn primary sh-add" type="button" id="shAdd">${it.quote ? "Add to cart · price on request" : "Add to cart · " + peso(unitPrice(it, sh.opts) * sh.qty)}</button>`;
 }
@@ -1075,7 +1101,7 @@ function renderReceipt(o){
       <div><span>Local shipping</span><span>Shouldered by buyer</span></div>
       <div class="g"><span>Total${o.tbq ? " (excl. items to be quoted)" : ""}</span><span>${peso(o.total)}</span></div>
     </div>
-    ${o.quoteCount ? `<div class="r-photo"><b>Price on request</b>Shoe prices depend on color and size. Please send us a message with this receipt for the final price.</div>` : ""}
+    ${o.quoteCount ? `<div class="r-photo"><b>Price on request</b>Some items are priced on request. Please send us a message with this receipt and we'll confirm the final price.</div>` : ""}
     ${o.reqCount ? `<div class="r-photo"><b>Special requests</b>Please send us a photo of each requested item together with this receipt. We'll confirm the price before you pay.</div>` : ""}
     ${c.notes ? `<div class="r-notes"><b>Notes</b>${esc(c.notes)}</div>` : ""}
     <div class="r-notes"><b>Terms</b>${esc(SHOP.terms)}</div>
